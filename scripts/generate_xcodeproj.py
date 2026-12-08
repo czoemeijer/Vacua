@@ -95,6 +95,9 @@ def main():
         ("Vacua/Features/StorageMap/StorageNodeInspector.swift", "StorageNodeInspector.swift"),
         ("Vacua/Features/StorageMap/TreemapLayout.swift", "TreemapLayout.swift"),
         ("Vacua/Features/StorageMap/TreemapView.swift", "TreemapView.swift"),
+        ("Vacua/Features/StorageRescue/StorageRescueView.swift", "StorageRescueView.swift"),
+        ("Vacua/Features/AskVacua/AskVacuaView.swift", "AskVacuaView.swift"),
+        ("Vacua/Features/Diagnostics/DiagnosticsView.swift", "DiagnosticsView.swift"),
     ]
 
     test_files = [
@@ -105,6 +108,16 @@ def main():
     uitest_files = [
         ("VacuaUITests/VacuaUITests.swift", "VacuaUITests.swift"),
     ]
+
+    # Keep the explicit project order, but fail generation if a Swift source
+    # was added without being assigned to its target.
+    from pathlib import Path
+    root = Path(proj_dir)
+    for folder, entries in [("Vacua", app_files), ("VacuaTests", test_files), ("VacuaUITests", uitest_files)]:
+        expected = {p.relative_to(root).as_posix() for p in (root / folder).rglob("*.swift")}
+        declared = [path for path, _ in entries]
+        if set(declared) != expected or len(declared) != len(set(declared)):
+            raise ValueError(f"{folder} Swift source mismatch: missing={sorted(expected-set(declared))}, stale={sorted(set(declared)-expected)}")
 
     info_plist_id = gen_id()
     assets_ref_id = gen_id()
